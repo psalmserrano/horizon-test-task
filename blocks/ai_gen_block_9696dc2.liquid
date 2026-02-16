@@ -1,0 +1,719 @@
+{% assign unique_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+  .cc-wrapper-{{ unique_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+  }
+
+  .cc-container-{{ unique_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.button_spacing }}px;
+  }
+
+  .cc-row-{{ unique_id }} {
+    display: flex;
+    gap: {{ block.settings.button_spacing }}px;
+    align-items: center;
+  }
+
+  .cc-row-{{ unique_id }}--stacked {
+    flex-direction: column;
+  }
+
+  .cc-row-{{ unique_id }}--side-by-side {
+    flex-direction: row;
+  }
+
+  /* General Button Styles */
+  .cc-atc-btn-{{ unique_id }},
+  .cc-pp-btn-{{ unique_id }} {
+    font-family: 'Montserrat', sans-serif !important;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    text-transform: {{ block.settings.button_text_transform }};
+    padding: 0 {{ block.settings.button_padding }}px;
+  }
+
+  /* Add to Cart Specifics */
+  .cc-atc-btn-{{ unique_id }} {
+    width: {{ block.settings.add_to_cart_width }}px;
+    max-width: 100%;
+    height: {{ block.settings.add_to_cart_height }}px;
+    background-color: {{ block.settings.add_to_cart_bg_color }};
+    color: {{ block.settings.add_to_cart_text_color }};
+    border: {{ block.settings.add_to_cart_border_width }}px solid {{ block.settings.add_to_cart_border_color }};
+  }
+
+  .cc-atc-btn-{{ unique_id }}:hover {
+    background-color: {{ block.settings.add_to_cart_hover_bg_color }};
+    color: {{ block.settings.add_to_cart_hover_text_color }};
+    border-color: {{ block.settings.add_to_cart_hover_border_color }};
+  }
+
+  .cc-atc-btn-{{ unique_id }}:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* PayPal Specifics */
+  .cc-pp-btn-{{ unique_id }} {
+    width: {{ block.settings.paypal_width }}px;
+    max-width: 100%;
+    height: {{ block.settings.paypal_height }}px;
+    background-color: {{ block.settings.paypal_bg_color }};
+    color: {{ block.settings.paypal_text_color }};
+    border: {{ block.settings.paypal_border_width }}px solid {{ block.settings.paypal_border_color }};
+    gap: 8px;
+  }
+
+  .cc-pp-btn-{{ unique_id }}:hover {
+    background-color: {{ block.settings.paypal_hover_bg_color }};
+    color: {{ block.settings.paypal_hover_text_color }};
+    border-color: {{ block.settings.paypal_hover_border_color }};
+  }
+
+  /* Spinner */
+  .cc-spinner-{{ unique_id }} {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: cc-spin-{{ unique_id }} 0.6s linear infinite;
+  }
+
+  .cc-atc-btn-{{ unique_id }}.loading .cc-spinner-{{ unique_id }} {
+    display: inline-block;
+  }
+
+  .cc-atc-btn-{{ unique_id }}.loading .cc-btn-text-{{ unique_id }} {
+    display: none;
+  }
+
+  /* Afterpay Messaging Styles */
+  .cc-afterpay-container-{{ unique_id }} {
+    margin-top: 12px;
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #4a4a4a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    line-height: 1.5;
+  }
+
+  .cc-afterpay-badge-{{ unique_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cc-afterpay-badge-{{ unique_id }} img {
+    height: 28px;
+    width: auto;
+    display: block;
+  }
+  
+  .cc-afterpay-price-{{ unique_id }} {
+    font-weight: 700;
+    color: #000;
+  }
+
+  @keyframes cc-spin-{{ unique_id }} {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .cc-wrapper-{{ unique_id }} {
+      width: 100%;
+    }
+
+    .cc-row-{{ unique_id }}--side-by-side {
+      flex-direction: {{ block.settings.mobile_layout }};
+    }
+
+    /* Mobile Width Adjustments */
+    .cc-atc-btn-{{ unique_id }} {
+      width: {{ block.settings.mobile_add_to_cart_width }}px;
+    }
+    
+    .cc-pp-btn-{{ unique_id }} {
+      width: {{ block.settings.mobile_paypal_width }}px;
+    }
+  }
+  
+  img.custom-paypal-icon {
+    width: 100px;
+  }
+
+  @media screen and (max-width: 768px){
+img.custom-paypal-icon {
+    width: 75px;
+  }
+   .cc-afterpay-container-{{ unique_id }} {
+    font-size: 10px;
+    flex-direction: column;
+  }
+}
+{% endstyle %}
+
+<cart-actions-{{ unique_id }}
+  class="cc-wrapper-{{ unique_id }}"
+  {{ block.shopify_attributes }}
+  data-product-id="{{ product.id }}"
+>
+  <div class="cc-container-{{ unique_id }}">
+    <div class="cc-row-{{ unique_id }} cc-row-{{ unique_id }}--{{ block.settings.layout }}">
+      {% if block.settings.show_add_to_cart %}
+        <button
+          type="button"
+          class="cc-atc-btn-{{ unique_id }}"
+          data-add-to-cart
+          {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+        >
+          <span class="cc-spinner-{{ unique_id }}"></span>
+          <span class="cc-btn-text-{{ unique_id }}">
+            {% if product.selected_or_first_available_variant.available %}
+              {{ block.settings.add_to_cart_text }}
+            {% else %}
+              {{ block.settings.sold_out_text }}
+            {% endif %}
+          </span>
+        </button>
+      {% endif %}
+
+      {% if block.settings.show_paypal %}
+        <button
+          type="button"
+          class="cc-pp-btn-{{ unique_id }}"
+          data-paypal-checkout
+        >
+          {{ block.settings.paypal_text }}
+
+          {% if block.settings.show_paypal_icon %}
+            <img class="custom-paypal-icon" src="https://cdn.shopify.com/s/files/1/0660/5697/8516/files/image_76.png?v=1771004882">
+          {% endif %}
+        </button>
+      {% endif %}
+    </div>
+
+    {% if block.settings.show_divider_text and block.settings.show_add_to_cart and block.settings.show_paypal and block.settings.layout == 'stacked' %}
+      <div style="text-align: center; color: {{ block.settings.divider_text_color }}; font-family: 'Montserrat', sans-serif; font-size: 14px; margin: -{{ block.settings.button_spacing | divided_by: 2 }}px 0;">
+        {{ block.settings.divider_text }}
+      </div>
+    {% endif %}
+
+    {% if block.settings.show_afterpay %}
+      <div class="cc-afterpay-container-{{ unique_id }}">
+        <span>or 4 interest-free payments of <span class="cc-afterpay-price-{{ unique_id }}">{{ product.selected_or_first_available_variant.price | divided_by: 4.0 | money }}</span> with</span>
+        <span class="cc-afterpay-badge-{{ unique_id }}">
+          <img src="https://cdn.shopify.com/s/files/1/0660/5697/8516/files/Group_1000003645_1.png?v=1771005546" alt="Afterpay">
+        </span>
+      </div>
+    {% endif %}
+  </div>
+</cart-actions-{{ unique_id }}>
+
+<script>
+  (function() {
+    class CartActions{{ unique_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.addToCartBtn = this.querySelector('[data-add-to-cart]');
+        this.paypalBtn = this.querySelector('[data-paypal-checkout]');
+      }
+
+      connectedCallback() {
+        if (this.addToCartBtn) {
+          this.addToCartBtn.addEventListener('click', this.handleAddToCart.bind(this));
+        }
+
+        if (this.paypalBtn) {
+          this.paypalBtn.addEventListener('click', this.handlePayPalCheckout.bind(this));
+        }
+      }
+
+      async handleAddToCart(event) {
+        event.preventDefault();
+
+        if (this.addToCartBtn.disabled) return;
+
+        this.addToCartBtn.classList.add('loading');
+        this.addToCartBtn.disabled = true;
+
+        const productId = this.dataset.productId;
+        const variantId = this.getSelectedVariantId();
+
+        try {
+          const formData = {
+            items: [{
+              id: variantId,
+              quantity: 1
+            }]
+          };
+
+          const response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to add to cart');
+          }
+
+          const data = await response.json();
+
+          document.dispatchEvent(new CustomEvent('cart:item-added', {
+            detail: { items: data.items }
+          }));
+
+          const cartDrawer = document.querySelector('cart-drawer');
+          if (cartDrawer) {
+            cartDrawer.open();
+          } else {
+            window.location.href = '/cart';
+          }
+
+        } catch (error) {
+          console.error('Error adding to cart:', error);
+          alert('There was an error adding the item to your cart. Please try again.');
+        } finally {
+          this.addToCartBtn.classList.remove('loading');
+          this.addToCartBtn.disabled = false;
+        }
+      }
+
+      handlePayPalCheckout(event) {
+        event.preventDefault();
+
+        const variantId = this.getSelectedVariantId();
+
+        const formData = new FormData();
+        formData.append('id', variantId);
+        formData.append('quantity', 1);
+
+        fetch('/cart/add.js', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(() => {
+          window.location.href = '/checkout';
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('There was an error processing your request. Please try again.');
+        });
+      }
+
+      getSelectedVariantId() {
+        const variantPicker = document.querySelector('variant-selects, variant-radios');
+        if (variantPicker) {
+          const selectedVariant = variantPicker.currentVariant;
+          if (selectedVariant) {
+            return selectedVariant.id;
+          }
+        }
+
+        const productForm = document.querySelector('form[action*="/cart/add"]');
+        if (productForm) {
+          const variantInput = productForm.querySelector('[name="id"]');
+          if (variantInput) {
+            return variantInput.value;
+          }
+        }
+
+        const productData = document.querySelector('[data-product-json]');
+        if (productData) {
+          try {
+            const product = JSON.parse(productData.textContent);
+            if (product.selected_or_first_available_variant) {
+              return product.selected_or_first_available_variant.id;
+            }
+          } catch (e) {
+            console.error('Error parsing product data:', e);
+          }
+        }
+
+        return null;
+      }
+    }
+
+    customElements.define('cart-actions-{{ unique_id }}', CartActions{{ unique_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Add to cart and PayPal",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "Stacked"
+        },
+        {
+          "value": "side-by-side",
+          "label": "Side by side"
+        }
+      ],
+      "default": "stacked"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "options": [
+        {
+          "value": "column",
+          "label": "Stacked"
+        },
+        {
+          "value": "row",
+          "label": "Side by side"
+        }
+      ],
+      "default": "column"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "button_spacing",
+      "label": "Button spacing",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Add to cart button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show add to cart button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_text",
+      "label": "Button text",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_text",
+      "label": "Sold out text",
+      "default": "Sold out"
+    },
+    {
+      "type": "range",
+      "id": "add_to_cart_width",
+      "label": "Width (Desktop)",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "mobile_add_to_cart_width",
+      "label": "Width (Mobile)",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "add_to_cart_height",
+      "label": "Height",
+      "min": 32,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "color",
+      "id": "add_to_cart_bg_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "add_to_cart_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "add_to_cart_border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "add_to_cart_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "add_to_cart_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "add_to_cart_hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "add_to_cart_hover_border_color",
+      "label": "Hover border color",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "PayPal button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paypal",
+      "label": "Show PayPal button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "paypal_text",
+      "label": "Button text",
+      "default": "PayPal"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paypal_icon",
+      "label": "Show PayPal icon",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "paypal_width",
+      "label": "Width (Desktop)",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "mobile_paypal_width",
+      "label": "Width (Mobile)",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "paypal_height",
+      "label": "Height",
+      "min": 32,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "color",
+      "id": "paypal_bg_color",
+      "label": "Background color",
+      "default": "#FFC439"
+    },
+    {
+      "type": "color",
+      "id": "paypal_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "paypal_border_color",
+      "label": "Border color",
+      "default": "#FFC439"
+    },
+    {
+      "type": "range",
+      "id": "paypal_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "paypal_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#F7B731"
+    },
+    {
+      "type": "color",
+      "id": "paypal_hover_text_color",
+      "label": "Hover text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "paypal_hover_border_color",
+      "label": "Hover border color",
+      "default": "#F7B731"
+    },
+    {
+      "type": "header",
+      "content": "Afterpay Message"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_afterpay",
+      "label": "Show Afterpay message",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "afterpay_bg_color",
+      "label": "Badge background color",
+      "default": "#cdfadd"
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_padding",
+      "label": "Horizontal padding",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "button_text_transform",
+      "label": "Text transform",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Divider"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider_text",
+      "label": "Show divider text",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "divider_text",
+      "label": "Divider text",
+      "default": "or"
+    },
+    {
+      "type": "color",
+      "id": "divider_text_color",
+      "label": "Divider text color",
+      "default": "#666666"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Add to cart and PayPal"
+    }
+  ]
+}
+{% endschema %}

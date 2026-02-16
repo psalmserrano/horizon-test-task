@@ -1,0 +1,604 @@
+{% doc %}
+  @prompt
+    image gallery with a main featured image and thumbnails 
+    
+    allow customization of thumbnail position (left, right, bottom, vertical, horizontal)
+    
+    carousel arrows should be located at the top-left of the main featured image
+    
+    no borders needed, add up to 8 images
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-image-gallery-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+  }
+
+  .ai-image-gallery-container-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.thumbnail_gap }}px;
+    {% if block.settings.thumbnail_position == 'left' %}
+      flex-direction: row;
+    {% elsif block.settings.thumbnail_position == 'right' %}
+      flex-direction: row-reverse;
+    {% elsif block.settings.thumbnail_position == 'bottom' %}
+      flex-direction: column;
+    {% endif %}
+  }
+
+  .ai-image-gallery-main-{{ ai_gen_id }} {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ai-image-gallery-featured-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    display: block;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-image-gallery-featured-{{ ai_gen_id }} img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .ai-image-gallery-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: {{ block.settings.aspect_ratio }};
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-image-gallery-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 400px;
+    max-height: 400px;
+  }
+
+  .ai-image-gallery-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ai-image-gallery-arrows-{{ ai_gen_id }} {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+  }
+
+  .ai-image-gallery-arrow-{{ ai_gen_id }} {
+    width: {{ block.settings.arrow_size }}px;
+    height: {{ block.settings.arrow_size }}px;
+    background-color: {{ block.settings.arrow_background }};
+    color: {{ block.settings.arrow_color }};
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+    border-radius: {{ block.settings.arrow_border_radius }}px;
+  }
+
+  .ai-image-gallery-arrow-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.arrow_hover_background }};
+  }
+
+  .ai-image-gallery-arrow-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-image-gallery-arrow-{{ ai_gen_id }} svg {
+    width: {{ block.settings.arrow_size }}px;
+    height: {{ block.settings.arrow_size }}px;
+  }
+
+  .ai-image-gallery-thumbnails-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.thumbnail_gap }}px;
+    {% if block.settings.thumbnail_position == 'left' or block.settings.thumbnail_position == 'right' %}
+      flex-direction: column;
+      width: {{ block.settings.thumbnail_width }}px;
+      flex-shrink: 0;
+    {% elsif block.settings.thumbnail_position == 'bottom' %}
+      flex-direction: row;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    {% endif %}
+  }
+
+  .ai-image-gallery-thumbnail-{{ ai_gen_id }} {
+    {% if block.settings.thumbnail_position == 'left' or block.settings.thumbnail_position == 'right' %}
+      width: {{ block.settings.thumbnail_width }}px;
+      height: {{ block.settings.thumbnail_width }}px;
+    {% elsif block.settings.thumbnail_position == 'bottom' %}
+      width: {{ block.settings.thumbnail_width }}px;
+      height: {{ block.settings.thumbnail_width }}px;
+      flex-shrink: 0;
+    {% endif %}
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+    overflow: hidden;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-image-gallery-thumbnail-{{ ai_gen_id }}:hover {
+    opacity: 0.8;
+  }
+
+  .ai-image-gallery-thumbnail-{{ ai_gen_id }}.active {
+    opacity: 1;
+  }
+
+  .ai-image-gallery-thumbnail-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-image-gallery-container-{{ ai_gen_id }} {
+      {% if block.settings.mobile_thumbnail_position == 'bottom' %}
+        flex-direction: column;
+      {% endif %}
+    }
+
+    .ai-image-gallery-thumbnails-{{ ai_gen_id }} {
+      {% if block.settings.mobile_thumbnail_position == 'bottom' %}
+        flex-direction: row;
+        width: 100%;
+        overflow-x: auto;
+      {% endif %}
+    }
+
+    .ai-image-gallery-thumbnail-{{ ai_gen_id }} {
+      width: {{ block.settings.mobile_thumbnail_width }}px;
+      height: {{ block.settings.mobile_thumbnail_width }}px;
+      flex-shrink: 0;
+    }
+
+    .ai-image-gallery-arrows-{{ ai_gen_id }} {
+      top: 12px;
+      left: 12px;
+    }
+
+    .ai-image-gallery-arrow-{{ ai_gen_id }} {
+      width: {{ block.settings.arrow_size | times: 0.8 }}px;
+      height: {{ block.settings.arrow_size | times: 0.8 }}px;
+    }
+
+    .ai-image-gallery-arrow-{{ ai_gen_id }} svg {
+      width: calc({{ block.settings.arrow_size | times: 0.8 }}px * 0.5);
+      height: calc({{ block.settings.arrow_size | times: 0.8 }}px * 0.5);
+    }
+  }
+{% endstyle %}
+
+<image-gallery-{{ ai_gen_id }} class="ai-image-gallery-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-image-gallery-container-{{ ai_gen_id }}">
+    <div class="ai-image-gallery-main-{{ ai_gen_id }}">
+      <div class="ai-image-gallery-featured-{{ ai_gen_id }}">
+        {% if block.settings.image_1 %}
+          <img
+            src="{{ block.settings.image_1 | image_url: width: 1200 }}"
+            alt="{{ block.settings.image_1.alt | escape }}"
+            width="{{ block.settings.image_1.width }}"
+            height="{{ block.settings.image_1.height }}"
+            loading="lazy"
+            data-featured-image
+          >
+        {% else %}
+          <div class="ai-image-gallery-placeholder-{{ ai_gen_id }}">
+            {{ 'image' | placeholder_svg_tag }}
+            <div class="ai-image-gallery-empty-state-{{ ai_gen_id }}">
+              Next, add images to the gallery
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if block.settings.show_arrows %}
+        <div class="ai-image-gallery-arrows-{{ ai_gen_id }}">
+          <button
+            class="ai-image-gallery-arrow-{{ ai_gen_id }}"
+            data-prev-arrow
+            aria-label="Previous image"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button
+            class="ai-image-gallery-arrow-{{ ai_gen_id }}"
+            data-next-arrow
+            aria-label="Next image"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-image-gallery-thumbnails-{{ ai_gen_id }}">
+      {% for i in (1..8) %}
+        {% liquid
+          assign image_key = 'image_' | append: i
+          assign image = block.settings[image_key]
+        %}
+        {% if image %}
+          <div
+            class="ai-image-gallery-thumbnail-{{ ai_gen_id }} {% if i == 1 %}active{% endif %}"
+            data-thumbnail-index="{{ i }}"
+          >
+            <img
+              src="{{ image | image_url: width: 200 }}"
+              alt="{{ image.alt | escape }}"
+              width="200"
+              height="200"
+              loading="lazy"
+            >
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</image-gallery-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ImageGallery{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentIndex = 1;
+        this.images = [];
+      }
+
+      connectedCallback() {
+        this.featuredImage = this.querySelector('[data-featured-image]');
+        this.thumbnails = this.querySelectorAll('[data-thumbnail-index]');
+        this.prevArrow = this.querySelector('[data-prev-arrow]');
+        this.nextArrow = this.querySelector('[data-next-arrow]');
+
+        this.collectImages();
+        this.setupEventListeners();
+        this.updateArrows();
+      }
+
+      collectImages() {
+        this.thumbnails.forEach((thumbnail) => {
+          const img = thumbnail.querySelector('img');
+          if (img) {
+            this.images.push({
+              src: img.src.replace(/width=\d+/, 'width=1200'),
+              alt: img.alt,
+              index: parseInt(thumbnail.dataset.thumbnailIndex)
+            });
+          }
+        });
+      }
+
+      setupEventListeners() {
+        this.thumbnails.forEach((thumbnail) => {
+          thumbnail.addEventListener('click', () => {
+            const index = parseInt(thumbnail.dataset.thumbnailIndex);
+            this.showImage(index);
+          });
+        });
+
+        if (this.prevArrow) {
+          this.prevArrow.addEventListener('click', () => {
+            this.showPrevious();
+          });
+        }
+
+        if (this.nextArrow) {
+          this.nextArrow.addEventListener('click', () => {
+            this.showNext();
+          });
+        }
+      }
+
+      showImage(index) {
+        if (!this.featuredImage) return;
+
+        const imageData = this.images.find(img => img.index === index);
+        if (!imageData) return;
+
+        this.currentIndex = index;
+        this.featuredImage.src = imageData.src;
+        this.featuredImage.alt = imageData.alt;
+
+        this.thumbnails.forEach((thumbnail) => {
+          const thumbIndex = parseInt(thumbnail.dataset.thumbnailIndex);
+          if (thumbIndex === index) {
+            thumbnail.classList.add('active');
+          } else {
+            thumbnail.classList.remove('active');
+          }
+        });
+
+        this.updateArrows();
+      }
+
+      showPrevious() {
+        const currentImageIndex = this.images.findIndex(img => img.index === this.currentIndex);
+        if (currentImageIndex > 0) {
+          const prevImage = this.images[currentImageIndex - 1];
+          this.showImage(prevImage.index);
+        }
+      }
+
+      showNext() {
+        const currentImageIndex = this.images.findIndex(img => img.index === this.currentIndex);
+        if (currentImageIndex < this.images.length - 1) {
+          const nextImage = this.images[currentImageIndex + 1];
+          this.showImage(nextImage.index);
+        }
+      }
+
+      updateArrows() {
+        if (!this.prevArrow || !this.nextArrow) return;
+
+        const currentImageIndex = this.images.findIndex(img => img.index === this.currentIndex);
+
+        if (currentImageIndex === 0) {
+          this.prevArrow.disabled = true;
+        } else {
+          this.prevArrow.disabled = false;
+        }
+
+        if (currentImageIndex === this.images.length - 1) {
+          this.nextArrow.disabled = true;
+        } else {
+          this.nextArrow.disabled = false;
+        }
+      }
+    }
+
+    customElements.define('image-gallery-{{ ai_gen_id }}', ImageGallery{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Image gallery",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "Image 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_4",
+      "label": "Image 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_5",
+      "label": "Image 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_6",
+      "label": "Image 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_7",
+      "label": "Image 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_8",
+      "label": "Image 8"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "select",
+      "id": "thumbnail_position",
+      "label": "Thumbnail position on desktop",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "mobile_thumbnail_position",
+      "label": "Thumbnail position on mobile",
+      "options": [
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "options": [
+        {
+          "value": "1/1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "4/3",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "16/9",
+          "label": "Widescreen (16:9)"
+        },
+        {
+          "value": "3/4",
+          "label": "Portrait (3:4)"
+        }
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "header",
+      "content": "Thumbnails"
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_width",
+      "label": "Thumbnail size on desktop",
+      "min": 50,
+      "max": 150,
+      "step": 10,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "mobile_thumbnail_width",
+      "label": "Thumbnail size on mobile",
+      "min": 40,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_gap",
+      "label": "Gap between thumbnails",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Navigation arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow size",
+      "min": 24,
+      "max": 56,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_radius",
+      "label": "Arrow border radius",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "arrow_background",
+      "label": "Arrow background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_background",
+      "label": "Arrow hover background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image gallery"
+    }
+  ]
+}
+{% endschema %}
